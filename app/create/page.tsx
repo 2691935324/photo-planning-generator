@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback, Fragment } from 'react';
+import { useState, useEffect, useRef, useCallback, Fragment, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Upload, X, Plus, Trash2, GripVertical, MapPin, Wand2, Image as ImageIcon, Download } from 'lucide-react';
@@ -43,7 +43,7 @@ const labelStyle: React.CSSProperties = {
 };
 const focusBorder = `2px solid ${colors.text}`;
 
-export default function CreatePlan() {
+function CreatePlanContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const templateId = searchParams.get('template');
@@ -110,8 +110,8 @@ export default function CreatePlan() {
           }
           if (draft.itinerary?.length > 0) {
             setItinerary(draft.itinerary.map((item, idx) => ({
-              id: `draft-${idx}`,
               ...item,
+              id: `draft-${idx}`,
             })));
           }
         } else {
@@ -1162,5 +1162,24 @@ export default function CreatePlan() {
         }
       />
     </div>
+  );
+}
+
+export default function CreatePlan() {
+  return (
+    <Suspense fallback={
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: '14px',
+        color: '#888888',
+      }}>
+        Loading…
+      </div>
+    }>
+      <CreatePlanContent />
+    </Suspense>
   );
 }

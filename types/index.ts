@@ -3,6 +3,7 @@ export interface ItineraryItem {
   time: string;       // HH:MM 格式
   location: string;   // 该时段拍摄地点
   activity: string;   // 拍摄内容/活动
+  notes?: string;     // 备注（可选）
 }
 
 export interface RouteInfo {

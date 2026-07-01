@@ -6,6 +6,8 @@
  * - base64 图片过大时降级（只保存文本，图片提示需重新上传）
  */
 
+import { ItineraryItem } from '@/types';
+
 const DRAFT_KEY = 'photo-plan-draft';
 const MAX_DRAFT_SIZE = 3 * 1024 * 1024; // 3MB 上限（localStorage 通常限制 5-10MB）
 
@@ -18,7 +20,7 @@ export interface DraftData {
   shootDate: string;
   props: string;
   poses: string;
-  itinerary: { time: string; location: string; activity: string; notes: string }[];
+  itinerary: ItineraryItem[];
   exampleImages: string[];
   imagesDropped: boolean;
   savedAt: string;
@@ -27,7 +29,7 @@ export interface DraftData {
 export function saveDraft(
   formData: Omit<DraftData, 'exampleImages' | 'imagesDropped' | 'savedAt' | 'itinerary'>,
   exampleImages: string[],
-  itinerary: { time: string; location: string; activity: string; notes: string }[] = []
+  itinerary: ItineraryItem[] = []
 ): void {
   const textOnly = JSON.stringify({
     ...formData,
