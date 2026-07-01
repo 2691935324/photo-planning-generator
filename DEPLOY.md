@@ -62,6 +62,165 @@ Railway 在国内访问速度比 Vercel 更快。
 
 ---
 
+## 方案三：腾讯云轻量应用服务器
+
+适合有国内服务器的用户，完全自主可控。
+
+### 前提条件
+- 腾讯云轻量应用服务器（建议 2核2G 以上，镜像选 Ubuntu 22.04 或 CentOS 7.9）
+- 已开放端口：22 (SSH)、80 (HTTP)、443 (HTTPS)、3000（临时测试）
+- 绑定了域名（可选但推荐）
+
+### 步骤
+
+#### 1. SSH 登录服务器
+
+```bash
+# 在本地终端执行（替换为你的服务器 IP）
+ssh root@你的服务器IP
+```
+
+#### 2. 安装 Node.js
+
+```bash
+# 安装 nvm（Node 版本管理）
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+source ~/.bashrc
+
+# 安装 Node.js 22（与项目开发环境一致）
+nvm install 22
+nvm use 22
+node -v   # 确认版本
+```
+
+#### 3. 安装必要工具
+
+```bash
+# git
+apt update && apt install -y git    # Ubuntu
+# 或
+yum install -y git                  # CentOS
+
+# nginx
+apt install -y nginx                # Ubuntu
+
+# pm2（进程守护，自动重启）
+npm install -g pm2
+```
+
+#### 4. 克隆项目
+
+```bash
+cd /home
+git clone https://github.com/2691935324/photo-planning-generator.git
+cd photo-planning-generator
+```
+
+#### 5. 配置环境变量
+
+```bash
+# 创建 .env.local 文件（从模板复制）
+cp .env.example .env.local
+vim .env.local
+```
+
+填入真实的 API Key（参考 `.env.example` 中的说明）。
+
+#### 6. 构建并启动
+
+```bash
+npm install
+npm run build
+pm2 start npm --name "photo-planner" -- start
+pm2 save              # 保存进程列表
+pm2 startup           # 设置开机自启（按提示执行输出的命令）
+```
+
+此时访问 `http://你的服务器IP:3000` 应该能看到网站。
+
+#### 7. 配置 Nginx 反向代理
+
+```bash
+vim /etc/nginx/sites-available/photo-planner
+```
+
+写入以下内容（**替换 `your-domain.com`**）：
+
+```nginx
+server {
+    listen 80;
+    server_name your-domain.com;   # 你的域名，没有域名换成服务器 IP
+
+    # 上传文件大小限制
+    client_max_body_size 20M;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+```
+
+```bash
+# 启用站点
+ln -s /etc/nginx/sites-available/photo-planner /etc/nginx/sites-enabled/
+nginx -t              # 检查配置
+systemctl reload nginx
+```
+
+#### 8. 配置 HTTPS（有域名时）
+
+```bash
+# 安装 certbot
+apt install -y certbot python3-certbot-nginx
+
+# 自动获取并配置 SSL
+certbot --nginx -d your-domain.com
+
+# 证书会自动续期，手动测试：
+certbot renew --dry-run
+```
+
+#### 9. 防火墙配置
+
+在腾讯云控制台 → 轻量应用服务器 → 防火墙中开放：
+
+| 端口 | 协议 | 用途 |
+|------|------|------|
+| 22   | TCP  | SSH  |
+| 80   | TCP  | HTTP |
+| 443  | TCP  | HTTPS |
+
+**关闭 3000 端口**（生产环境不直接暴露 Node 端口）。
+
+---
+
+### 日常维护
+
+```bash
+# 更新代码
+cd /home/photo-planning-generator
+git pull origin main
+npm install          # 依赖有变化时执行
+npm run build
+pm2 restart photo-planner
+
+# 查看日志
+pm2 logs photo-planner
+
+# 查看状态
+pm2 status
+```
+
+---
+
 ## 重要注意事项
 
 ### ⚠️ 高德地图安全域名配置
