@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, Download, Edit, Trash2, Layout, CloudSun, Route, MapPin, Clock } from 'lucide-react';
 import type { ExportLayout } from '@/lib/exportImage';
 import { PhotoPlan } from '@/types';
-import { photoPlanDB } from '@/lib/db';
+import { cloudbaseStore } from '@/lib/cloudbaseStore';
 import { exportAsImage } from '@/lib/exportImage';
 import { formatDate, formatDateCompact } from '@/lib/format';
 import { colors, YellowBullet } from '@/lib/shared-styles';
@@ -56,8 +56,8 @@ export default function PlanDetail({ params }: { params: { id: string } }) {
 
   const loadPlan = async () => {
     try {
-      await photoPlanDB.init();
-      const planData = await photoPlanDB.getPlan(params.id);
+      await cloudbaseStore.init();
+      const planData = await cloudbaseStore.getPlan(params.id);
       if (!planData) {
         alert('未找到该拍摄计划');
         router.push('/');
@@ -138,7 +138,7 @@ export default function PlanDetail({ params }: { params: { id: string } }) {
     if (!plan) return;
     if (confirm('确定要删除这个拍摄计划吗？')) {
       try {
-        await photoPlanDB.deletePlan(plan.id);
+        await cloudbaseStore.deletePlan(plan.id);
         router.push('/');
       } catch (error) {
         console.error('Failed to delete plan:', error);
@@ -151,7 +151,7 @@ export default function PlanDetail({ params }: { params: { id: string } }) {
     if (!plan) return;
     const updated = { ...plan, coverImageIndex: index };
     try {
-      await photoPlanDB.updatePlan(updated);
+      await cloudbaseStore.updatePlan(updated);
       setPlan(updated);
     } catch (error) {
       console.error('Failed to update cover:', error);
@@ -197,7 +197,7 @@ export default function PlanDetail({ params }: { params: { id: string } }) {
     setDragImgIndex(null);
     if (!plan) return;
     try {
-      await photoPlanDB.updatePlan(plan);
+      await cloudbaseStore.updatePlan(plan);
     } catch (error) {
       console.error('Failed to save image order:', error);
     }

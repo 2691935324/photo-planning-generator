@@ -1,13 +1,13 @@
 import { PhotoPlan } from '@/types';
-import { photoPlanDB } from '@/lib/db';
+import { cloudbaseStore } from '@/lib/cloudbaseStore';
 
 /**
  * 导出所有计划为 JSON 文件并触发浏览器下载
  * 文件名格式：photography-plans-2026-06-02.json
  */
 export async function exportAllPlans(): Promise<void> {
-  await photoPlanDB.init();
-  const plans = await photoPlanDB.getAllPlans();
+  await cloudbaseStore.init();
+  const plans = await cloudbaseStore.getAllPlans();
 
   if (plans.length === 0) {
     alert('没有可导出的计划，请先创建拍摄计划。');
@@ -95,8 +95,8 @@ export async function importPlansFromJSON(file: File): Promise<{ imported: numbe
     throw new Error(validation.error);
   }
 
-  await photoPlanDB.init();
-  const existingPlans = await photoPlanDB.getAllPlans();
+  await cloudbaseStore.init();
+  const existingPlans = await cloudbaseStore.getAllPlans();
   const existingIds = new Set(existingPlans.map((p) => p.id));
 
   let imported = 0;
@@ -114,7 +114,7 @@ export async function importPlansFromJSON(file: File): Promise<{ imported: numbe
     ) {
       plan.coverImageIndex = 0;
     }
-    await photoPlanDB.addPlan(plan);
+    await cloudbaseStore.addPlan(plan);
     existingIds.add(plan.id);
     imported++;
   }

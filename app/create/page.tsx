@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, Upload, X, Plus, Trash2, GripVertical, MapPin, Wand2, Image as ImageIcon, Download } from 'lucide-react';
 import AmapPicker from '@/components/AmapPicker';
 import RoutePlanner from '@/components/RoutePlanner';
-import { photoPlanDB } from '@/lib/db';
+import { cloudbaseStore } from '@/lib/cloudbaseStore';
 import { PhotoPlan, ItineraryItem } from '@/types';
 import { fileToBase64 } from '@/lib/exportImage';
 import { saveDraft, loadDraft, clearDraft, DraftData } from '@/lib/draftStore';
@@ -126,8 +126,8 @@ function CreatePlanContent() {
     if (!templateId) return;
     const loadTemplate = async () => {
       try {
-        await photoPlanDB.init();
-        const template = await photoPlanDB.getPlan(templateId);
+        await cloudbaseStore.init();
+        const template = await cloudbaseStore.getPlan(templateId);
         if (!template) {
           alert('模板计划未找到');
           return;
@@ -267,7 +267,7 @@ function CreatePlanContent() {
     }
     setLoading(true);
     try {
-      await photoPlanDB.init();
+      await cloudbaseStore.init();
       const newPlan: PhotoPlan = {
         id: Date.now().toString(),
         ...formData,
@@ -276,7 +276,7 @@ function CreatePlanContent() {
         sortOrder: Date.now(),
         createdAt: new Date().toISOString(),
       };
-      await photoPlanDB.addPlan(newPlan);
+      await cloudbaseStore.addPlan(newPlan);
       clearDraft();
       router.push(`/plan/${newPlan.id}`);
     } catch (error) {

@@ -4,7 +4,7 @@ import { useEffect, useState, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { Plus, Trash2, Download, Upload, Search, GripVertical, Copy } from 'lucide-react';
 import { PhotoPlanCard } from '@/types';
-import { photoPlanDB } from '@/lib/db';
+import { cloudbaseStore } from '@/lib/cloudbaseStore';
 import { exportAllPlans, importPlansFromJSON } from '@/lib/dataPort';
 import { formatDate } from '@/lib/format';
 import { colors, LabelText } from '@/lib/shared-styles';
@@ -32,8 +32,8 @@ export default function Home() {
   useEffect(() => {
     const loadPlans = async () => {
       try {
-        await photoPlanDB.init();
-        const allPlans = await photoPlanDB.getAllPlanCards();
+        await cloudbaseStore.init();
+        const allPlans = await cloudbaseStore.getAllPlanCards();
         setPlans(allPlans);
       } catch (error) {
         console.error('Failed to load plans:', error);
@@ -49,16 +49,27 @@ export default function Home() {
     loadPlans();
     checkMobile();
 
+    // 实时同步：监听云端数据变更，自动刷新列表
+    let unsubscribe: (() => void) | undefined;
+    loadPlans().then(() => {
+      unsubscribe = cloudbaseStore.onDataChange(() => {
+        cloudbaseStore.getAllPlanCards().then(setPlans);
+      });
+    });
+
     const handleResize = () => checkMobile();
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      unsubscribe?.();
+    };
   }, []);
 
   const handleDelete = async (id: string) => {
     if (confirm('确定要删除这个拍摄计划吗？')) {
       try {
-        await photoPlanDB.deletePlan(id);
-        const allPlans = await photoPlanDB.getAllPlanCards();
+        await cloudbaseStore.deletePlan(id);
+        const allPlans = await cloudbaseStore.getAllPlanCards();
         setPlans(allPlans);
       } catch (error) {
         console.error('Failed to delete plan:', error);
@@ -90,7 +101,7 @@ export default function Home() {
       alert(message);
 
       // 刷新列表
-      const allPlans = await photoPlanDB.getAllPlanCards();
+      const allPlans = await cloudbaseStore.getAllPlanCards();
       setPlans(allPlans);
     } catch (error) {
       console.error('Import failed:', error);
@@ -134,7 +145,7 @@ export default function Home() {
         id: p.id,
         sortOrder: plans.length - i,
       }));
-      await photoPlanDB.updateSortOrders(orders);
+      await cloudbaseStore.updateSortOrders(orders);
     } catch (error) {
       console.error('Failed to save sort order:', error);
     }

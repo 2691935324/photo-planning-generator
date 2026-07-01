@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, Upload, X, Plus, Trash2, MapPin } from 'lucide-react';
 import AmapPicker from '@/components/AmapPicker';
 import RoutePlanner from '@/components/RoutePlanner';
-import { photoPlanDB } from '@/lib/db';
+import { cloudbaseStore } from '@/lib/cloudbaseStore';
 import { PhotoPlan, ItineraryItem } from '@/types';
 import { fileToBase64 } from '@/lib/exportImage';
 import { colors, YellowBullet } from '@/lib/shared-styles';
@@ -76,8 +76,8 @@ export default function EditPlan({ params }: { params: { id: string } }) {
 
   const loadPlan = async () => {
     try {
-      await photoPlanDB.init();
-      const planData = await photoPlanDB.getPlan(params.id);
+      await cloudbaseStore.init();
+      const planData = await cloudbaseStore.getPlan(params.id);
       if (!planData) {
         alert('未找到该拍摄计划');
         router.push('/');
@@ -152,7 +152,7 @@ export default function EditPlan({ params }: { params: { id: string } }) {
     }
     setSaving(true);
     try {
-      await photoPlanDB.init();
+      await cloudbaseStore.init();
       const updatedPlan: PhotoPlan = {
         id: params.id,
         ...formData,
@@ -162,7 +162,7 @@ export default function EditPlan({ params }: { params: { id: string } }) {
         coverImageIndex: existingPlan?.coverImageIndex,
         createdAt: existingPlan?.createdAt || new Date().toISOString(),
       };
-      await photoPlanDB.updatePlan(updatedPlan);
+      await cloudbaseStore.updatePlan(updatedPlan);
       // 强制整页刷新，确保详情页重新加载数据并触发天气查询
       window.location.href = `/plan/${params.id}`;
     } catch (error) {
