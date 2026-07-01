@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>用户使用指南 — 摄影前期策划方案生成器</title>
+  <style>
+    /* ===== 终末地风格 Design Tokens ===== */
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a1a;
+      --text-secondary: #666666;
+      --text-tertiary: #999999;
+      --accent: #EDEA46;
+      --accent-dim: rgba(237, 234, 70, 0.12);
+      --ai: #7C3AED;
+      --ai-dim: rgba(124, 58, 237, 0.08);
+      --border: #d0d0d0;
+      --border-light: #e8e8e8;
+      --font-mono: "Courier New", "SF Mono", "Fira Code", monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: var(--bg);
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ===== Navbar ===== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+    }
+    .navbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .navbar-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .navbar-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    /* ===== Main Container ===== */
+    .main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* ===== Yellow Bullet ===== */
+    .bullet {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      flex-shrink: 0;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    /* ===== Section Header ===== */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .section-desc {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 32px;
+      max-width: 640px;
+    }
+
+    /* ===== Chapter Card ===== */
+    .chapter {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 0;
+      margin-top: -1px; /* border collapse */
+      transition: border-color 0.2s;
+    }
+    .chapter:first-of-type { margin-top: 0; }
+    .chapter:hover { border-color: var(--text); }
+
+    .chapter-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 24px;
+      cursor: default;
+    }
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      letter-spacing: 0.12em;
+      min-width: 24px;
+    }
+    .chapter-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      flex: 1;
+    }
+    .chapter-arrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-tertiary);
+      transition: transform 0.2s;
+    }
+
+    .chapter-body {
+      padding: 0 24px 24px;
+    }
+
+    /* ===== Divider ===== */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+    .divider-dashed {
+      height: 0;
+      border-top: 1px dashed var(--border-light);
+      margin: 16px 0;
+    }
+
+    /* ===== Subsection ===== */
+    .subsection {
+      margin-bottom: 20px;
+    }
+    .subsection:last-child { margin-bottom: 0; }
+
+    .subsection-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .subsection-body {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+    .subsection-body p { margin-bottom: 8px; }
+    .subsection-body p:last-child { margin-bottom: 0; }
+
+    /* ===== List ===== */
+    .feature-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 8px;
+    }
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .feature-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    /* ===== AI Highlight ===== */
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ai);
+      background: var(--ai-dim);
+      padding: 2px 6px;
+    }
+
+    .ai-section {
+      border-left: 2px solid var(--ai);
+      padding-left: 16px;
+      margin-top: 16px;
+      background: var(--ai-dim);
+      padding: 14px 16px;
+    }
+
+    .ai-section .subsection-title {
+      color: var(--ai);
+    }
+
+    /* ===== Steps ===== */
+    .steps {
+      list-style: none;
+      counter-reset: step;
+    }
+    .steps li {
+      counter-increment: step;
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .steps li::before {
+      content: counter(step);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      width: 20px;
+      height: 20px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ===== Code / Key-value ===== */
+    .kv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .kv-table th {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #fafafa;
+    }
+    .kv-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+    .kv-table tr:last-child td { border-bottom: none; }
+    .kv-table code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: #f5f5f5;
+      padding: 2px 6px;
+      border: 1px solid var(--border-light);
+      color: var(--text);
+    }
+
+    /* ===== Code Block ===== */
+    .code-block {
+      background: #f8f8f8;
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.8;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* ===== Note / Tip ===== */
+    .note {
+      border: 1px solid var(--border-light);
+      background: #fafafa;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    .note::before {
+      content: "■ NOTE";
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      letter-spacing: 0.12em;
+      margin-bottom: 8px;
+    }
+
+    /* ===== FAQ ===== */
+    .faq-item {
+      border: 1px solid var(--border-light);
+      padding: 16px 20px;
+      margin-bottom: 0;
+      margin-top: -1px;
+      transition: border-color 0.2s;
+    }
+    .faq-item:first-of-type { margin-top: 0; }
+    .faq-item:hover { border-color: var(--border); }
+
+    .faq-q {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .faq-a {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    .faq-a code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: #f5f5f5;
+      padding: 1px 5px;
+      border: 1px solid var(--border-light);
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-tertiary);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .footer .bullet { margin-right: 0; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      .main { padding: 32px 16px 60px; }
+      .section-title { font-size: 22px; }
+      .feature-list { grid-template-columns: 1fr; }
+      .chapter-header { padding: 16px 18px; }
+      .chapter-body { padding: 0 18px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="navbar-eyebrow">Documentation</div>
+      <div class="navbar-title">用户使用指南</div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- Hero -->
+    <div class="section-label"><span class="bullet"></span>OVERVIEW</div>
+    <h1 class="section-title">摄影前期策划方案生成器</h1>
+    <p class="section-desc">
+      专为摄影师设计的拍摄前期策划工具。在拍摄前将灵感、风格、地点、器材、动作参考等信息整理成完整计划，并上传参考例图。
+      支持 AI 生成例图、天气查询、地图选点和路线规划。
+    </p>
+
+    <!-- 功能亮点 -->
+    <ul class="feature-list" style="margin-bottom: 40px;">
+      <li><span class="feature-dot"></span> AI 生成例图（Seedream 5.0）</li>
+      <li><span class="feature-dot"></span> 天气查询与 7 日预报</li>
+      <li><span class="feature-dot"></span> 高德地图选点 & 路线规划</li>
+      <li><span class="feature-dot"></span> 拖拽排序 & 数据导入导出</li>
+      <li><span class="feature-dot"></span> 竖版 / 横版导出高清图</li>
+      <li><span class="feature-dot"></span> 草稿自动保存 & 恢复</li>
+    </ul>
+
+    <!-- ===== Chapter 1: 首页 ===== -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">01</span>
+        <span class="chapter-title">首页 — 计划管理</span>
+        <span class="chapter-arrow">→</span>
+      </div>
+      <div class="chapter-body">
+        <div class="divider"></div>
+
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 创建新计划</div>
+          <div class="subsection-body"><p>点击右上角 <strong>「+ 创建计划」</strong> 按钮，进入创建页面开始策划。</p></div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 搜索与排序</div>
+          <div class="subsection-body">
+            <p>顶部搜索框输入关键字，实时按 <strong>标题 / 风格 / 地点</strong> 过滤计划卡片。</p>
+            <p>鼠标按住卡片拖动即可重新排序，排序结果自动保存。</p>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 复制与删除</div>
+          <div class="subsection-body">
+            <p>点击卡片上的 <strong>「复制」</strong> 图标，以当前计划为模板创建一个新计划。点击 <strong>「删除」</strong> 图标确认后永久删除。</p>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 数据备份</div>
+          <div class="subsection-body">
+            <p><strong>导出</strong>：点击 <strong>「导出 JSON」</strong> 下载所有计划为 JSON 文件。</p>
+            <p><strong>导入</strong>：点击 <strong>「导入 JSON」</strong> 选择之前导出的文件恢复数据（按 id 去重，不会覆盖已有计划）。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Chapter 2: 创建页 ===== -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">02</span>
+        <span class="chapter-title">创建页 — 填写策划信息</span>
+        <span class="chapter-arrow">→</span>
+      </div>
+      <div class="chapter-body">
+        <div class="divider"></div>
+
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 基本信息</div>
+          <div class="subsection-body">
+            <p><strong>拍摄主题</strong>（必填）、<strong>风格</strong>（日系清新、复古胶片等）、<strong>地点</strong>、<strong>拍摄日期</strong>。</p>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 灵感与参考</div>
+          <div class="subsection-body">
+            <p><strong>灵感</strong> — 拍摄灵感来源、想表达的情绪；<strong>器材</strong> — 相机、镜头、灯光设备；<strong>道具</strong> — 服装、配饰、布景；<strong>动作参考</strong> — 模特姿势、构图建议。</p>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 例图上传</div>
+          <div class="subsection-body">
+            <p>拖拽图片到上传区，或点击上传按钮。图片自动压缩（宽度上限 1200px，JPEG 85% 质量），支持拖拽排序。<strong>第一张图将作为首页封面。</strong></p>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 行程安排</div>
+          <div class="subsection-body">
+            <p>按时间线添加拍摄行程：点击 <strong>「+ 添加时段」</strong> 新增一行，填写 <strong>时间</strong>（HH:MM）、<strong>地点</strong>、<strong>活动内容</strong>。点击 📍 图标打开高德地图选点。两个时段之间自动计算路线（公交 / 驾车 / 步行）。</p>
+          </div>
+        </div>
+
+        <!-- AI Section -->
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 草稿自动保存</div>
+          <div class="subsection-body"><p>表单内容每 2 秒自动保存到浏览器。关闭页面后再打开会弹出恢复提示。</p></div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 提交</div>
+          <div class="subsection-body"><p>点击底部 <strong>「创建拍摄计划」</strong> 按钮保存到 IndexedDB 并返回首页。</p></div>
+        </div>
+
+        <div class="ai-section">
+          <div class="subsection-title">✦ AI 生成例图</div>
+          <div class="subsection-body">
+            <p>位于表单<strong>最底部</strong>，使用火山方舟 Seedream 5.0 模型。</p>
+          </div>
+          <ol class="steps" style="margin-top: 10px;">
+            <li>在文本框输入中文提示词描述想要的画面</li>
+            <li>选择生成数量（1–4 张）</li>
+            <li>点击紫色 <strong>「生成 AI 例图」</strong> 按钮</li>
+            <li>生成结果网格中：<strong>悬停图片</strong> → 紫色「+」添加到例图 / 白色「↓」下载单张</li>
+            <li><strong>「全部下载」</strong> → 一键保存所有生成图片到本地</li>
+          </ol>
+          <div class="note" style="margin-top: 14px; border-color: var(--ai); background: var(--bg);">
+            <span style="font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--ai); letter-spacing: 0.1em;">■ 注意</span>
+            <p style="margin-top: 6px;">首次使用需配置火山方舟 API Key，见「环境配置」章节。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Chapter 3: 详情页 ===== -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">03</span>
+        <span class="chapter-title">详情页 — 查看计划</span>
+        <span class="chapter-arrow">→</span>
+      </div>
+      <div class="chapter-body">
+        <div class="divider"></div>
+
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 天气信息</div>
+          <div class="subsection-body">
+            <p>自动查询拍摄地点天气：<strong>当前天气</strong>（温度、湿度、风力、能见度）、<strong>拍摄日天气</strong>（拍摄日期在 7 天内的预报）、<strong>7 天预报</strong>（未来一周趋势）。需配置和风天气 API Key。</p>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 例图展示</div>
+          <div class="subsection-body">
+            <p>点击例图放大查看，拖拽调整顺序。第一张图作为封面。</p>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 行程路线</div>
+          <div class="subsection-body">
+            <p>时间线展示每个时段的地点、活动。两个地点之间显示路线信息（距离、耗时）。点击路线可查看公交 / 地铁、驾车、步行三种方案。</p>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title"><span class="bullet"></span> 导出图片</div>
+          <div class="subsection-body">
+            <p>右上角提供两种导出方式：<strong>竖版导出</strong>（1000px 宽，适合手机分享）、<strong>横版导出</strong>（1400px 宽，适合桌面查看）。点击后自动下载高清 JPEG。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Chapter 4: 编辑页 ===== -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">04</span>
+        <span class="chapter-title">编辑页 — 修改计划</span>
+        <span class="chapter-arrow">→</span>
+      </div>
+      <div class="chapter-body">
+        <div class="divider"></div>
+        <div class="subsection-body">
+          <p>在详情页点击编辑按钮进入。表单结构与创建页相同，修改后点击保存更新计划。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Chapter 5: 环境配置 ===== -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">05</span>
+        <span class="chapter-title">环境配置</span>
+        <span class="chapter-arrow">→</span>
+      </div>
+      <div class="chapter-body">
+        <div class="divider"></div>
+        <div class="subsection-body" style="margin-bottom: 16px;">
+          <p>在项目根目录 <code>.env.local</code> 文件中配置以下 API Key：</p>
+        </div>
+
+        <table class="kv-table">
+          <thead>
+            <tr>
+              <th>配置项</th>
+              <th>用途</th>
+              <th>获取方式</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>VOLCENGINE_API_KEY</code></td>
+              <td>AI 生成例图（Seedream）</td>
+              <td>火山方舟 API Key 管理</td>
+            </tr>
+            <tr>
+              <td><code>QWEATHER_API_KEY</code></td>
+              <td>天气查询</td>
+              <td>和风天气控制台</td>
+            </tr>
+            <tr>
+              <td><code>AMAP_API_KEY</code></td>
+              <td>地图服务（服务端）</td>
+              <td>高德开放平台</td>
+            </tr>
+            <tr>
+              <td><code>NEXT_PUBLIC_AMAP_KEY</code></td>
+              <td>高德地图 JS API（客户端）</td>
+              <td>同上，需创建 Web 端 Key</td>
+            </tr>
+            <tr>
+              <td><code>NEXT_PUBLIC_AMAP_SECURITY_CODE</code></td>
+              <td>高德地图安全密钥</td>
+              <td>同上，需创建 Web 端 Key</td>
+            </tr>
+            <tr>
+              <td><code>DEEPSEEK_API_KEY</code></td>
+              <td>AI 智能填充（已废弃）</td>
+              <td>保留路由备查</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="note" style="margin-top: 16px;">
+          最低配置：只需 <code>AMAP_API_KEY</code> + <code>NEXT_PUBLIC_AMAP_KEY</code> 即可使用地图选点和路线规划。AI 生图和天气查询需要额外配置。
+        </div>
+
+        <div class="subsection-body" style="margin-top: 16px;">
+          <p>配置完成后<strong>重启开发服务器</strong>生效。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Chapter 6: 启动项目 ===== -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">06</span>
+        <span class="chapter-title">启动项目</span>
+        <span class="chapter-arrow">→</span>
+      </div>
+      <div class="chapter-body">
+        <div class="divider"></div>
+        <div class="code-block">cd 摄影前期策划生成网站
+npm run dev</div>
+        <div class="subsection-body" style="margin-top: 12px;">
+          <p>访问 <code>http://localhost:3001</code>。</p>
+          <p style="margin-top: 8px;">如遇到 <code>ChunkLoadError</code> 白屏错误，执行以下命令清理缓存后重启：</p>
+        </div>
+        <div class="code-block" style="margin-top: 10px;">rm -rf .next && npm run dev</div>
+      </div>
+    </div>
+
+    <!-- ===== Chapter 7: 常见问题 ===== -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-num">07</span>
+        <span class="chapter-title">常见问题</span>
+        <span class="chapter-arrow">→</span>
+      </div>
+      <div class="chapter-body">
+        <div class="divider"></div>
+
+        <div class="faq-item">
+          <div class="faq-q">Q: AI 生成例图报错「未配置 API Key」？</div>
+          <div class="faq-a">需要前往火山方舟获取 API Key 并填入 <code>.env.local</code>，见「环境配置」章节。</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q">Q: 天气信息不显示？</div>
+          <div class="faq-a">需要配置 <code>QWEATHER_API_KEY</code>。如果只显示当前天气但没有预报，说明拍摄日期超出 7 天预报范围。</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q">Q: 地图无法加载？</div>
+          <div class="faq-a">检查 <code>NEXT_PUBLIC_AMAP_KEY</code> 和 <code>NEXT_PUBLIC_AMAP_SECURITY_CODE</code> 是否配置正确。</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q">Q: 草稿图片丢失？</div>
+          <div class="faq-a">草稿存储上限 3MB，超过后只保存文本信息。建议及时提交或减小例图数量。</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q">Q: 导出的 JSON 文件有什么用？</div>
+          <div class="faq-a">用于数据备份和迁移。建议定期导出，防止浏览器数据被清除。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <span class="bullet"></span> 摄影前期策划方案生成器 · User Guide · 2026
+    </div>
+
+  </main>
+</body>
+</html>
